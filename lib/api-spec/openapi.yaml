@@ -85,13 +85,13 @@ paths:
             type: string
       responses:
         "200":
-          description: Job details
+          description: Job detail
           content:
             application/json:
               schema:
                 $ref: "#/components/schemas/Job"
         "404":
-          description: Job not found
+          description: Not found
 
   /jobs/saved:
     get:
@@ -100,7 +100,7 @@ paths:
       summary: Get saved/bookmarked jobs
       responses:
         "200":
-          description: Saved jobs
+          description: Saved jobs list
           content:
             application/json:
               schema:
@@ -150,7 +150,7 @@ paths:
     post:
       operationId: createApplication
       tags: [applications]
-      summary: Create a new application entry
+      summary: Track a new job application
       requestBody:
         required: true
         content:
@@ -169,7 +169,7 @@ paths:
     put:
       operationId: updateApplication
       tags: [applications]
-      summary: Update application status
+      summary: Update application status or notes
       parameters:
         - name: id
           in: path
@@ -189,10 +189,12 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/Application"
+        "404":
+          description: Not found
     delete:
       operationId: deleteApplication
       tags: [applications]
-      summary: Delete an application
+      summary: Delete a tracked application
       parameters:
         - name: id
           in: path
@@ -201,7 +203,7 @@ paths:
             type: string
       responses:
         "204":
-          description: Application deleted
+          description: Deleted
 
   /profile:
     get:
@@ -210,7 +212,7 @@ paths:
       summary: Get user profile
       responses:
         "200":
-          description: User profile
+          description: Profile
           content:
             application/json:
               schema:
@@ -284,7 +286,7 @@ paths:
               $ref: "#/components/schemas/ResumeAnalyzeBody"
       responses:
         "200":
-          description: Resume analysis result
+          description: Resume analysis
           content:
             application/json:
               schema:
@@ -294,7 +296,7 @@ paths:
     post:
       operationId: generateInterviewQuestions
       tags: [ai]
-      summary: Generate interview questions for a job
+      summary: Generate AI interview questions
       requestBody:
         required: true
         content:
@@ -376,7 +378,12 @@ components:
         matchScore:
           type: integer
           nullable: true
-      required: [id, title, company, location, type, remote, description, requirements, skills, postedAt, saved]
+        applyUrl:
+          type: string
+          nullable: true
+        easyApply:
+          type: boolean
+      required: [id, title, company, location, type, remote, description, requirements, skills, postedAt, saved, easyApply]
 
     JobsResponse:
       type: object
@@ -507,7 +514,13 @@ components:
         avatarUrl:
           type: string
           nullable: true
-      required: [id, name, email, skills]
+        jobAlertsEnabled:
+          type: boolean
+        jobAlertKeywords:
+          type: array
+          items:
+            type: string
+      required: [id, name, email, skills, jobAlertsEnabled, jobAlertKeywords]
 
     UpdateProfileBody:
       type: object
@@ -536,6 +549,12 @@ components:
         resumeText:
           type: string
           nullable: true
+        jobAlertsEnabled:
+          type: boolean
+        jobAlertKeywords:
+          type: array
+          items:
+            type: string
       required: [name]
 
     MatchScoreBody:
@@ -655,15 +674,6 @@ components:
             type: string
       required: [jobTitle, company, jobDescription, userSkills]
 
-    InterviewQuestionsResponse:
-      type: object
-      properties:
-        questions:
-          type: array
-          items:
-            $ref: "#/components/schemas/InterviewQuestion"
-      required: [questions]
-
     InterviewQuestion:
       type: object
       properties:
@@ -680,6 +690,15 @@ components:
         tips:
           type: string
       required: [id, question, category, difficulty, tips]
+
+    InterviewQuestionsResponse:
+      type: object
+      properties:
+        questions:
+          type: array
+          items:
+            $ref: "#/components/schemas/InterviewQuestion"
+      required: [questions]
 
     InterviewFeedbackBody:
       type: object

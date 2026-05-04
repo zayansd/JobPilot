@@ -8,7 +8,8 @@ import {
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { Stack } from "expo-router";
 import * as SplashScreen from "expo-splash-screen";
-import React, { useEffect } from "react";
+import React, { useEffect, useRef } from "react";
+import { AppState, AppStateStatus } from "react-native";
 import { GestureHandlerRootView } from "react-native-gesture-handler";
 import { KeyboardProvider } from "react-native-keyboard-controller";
 import { SafeAreaProvider } from "react-native-safe-area-context";
@@ -16,6 +17,7 @@ import { setBaseUrl } from "@workspace/api-client-react";
 
 import { ErrorBoundary } from "@/components/ErrorBoundary";
 import { AppProvider } from "@/context/AppContext";
+import { checkForNewJobAlerts } from "@/services/notifications";
 
 if (process.env.EXPO_PUBLIC_DOMAIN) {
   setBaseUrl(`https://${process.env.EXPO_PUBLIC_DOMAIN}`);
@@ -47,6 +49,41 @@ function RootLayoutNav() {
   );
 }
 
+function JobAlertWatcher() {
+  const appState = useRef<AppStateStatus>(AppState.currentState);
+
+  useEffect(() => {
+    const subscription = AppState.addEventListener("change", async (nextState) => {
+      if (appState.current.match(/inactive|background/) && nextState === "active") {
+        try {
+          const profileRes = await fetch("/api/profile");
+          if (!profileRes.ok) return;
+          const prof = await profileRes.json() as {
+            jobAlertsEnabled?: boolean;
+            skills?: string[];
+            jobAlertKeywords?: string[];
+          };
+          if (!prof.jobAlertsEnabled) return;
+          const baseUrl = process.env.EXPO_PUBLIC_DOMAIN
+            ? `https://${process.env.EXPO_PUBLIC_DOMAIN}`
+            : "";
+          await checkForNewJobAlerts(
+            prof.skills ?? [],
+            prof.jobAlertKeywords ?? [],
+            baseUrl
+          );
+        } catch {
+          // silently fail
+        }
+      }
+      appState.current = nextState;
+    });
+    return () => subscription.remove();
+  }, []);
+
+  return null;
+}
+
 export default function RootLayout() {
   const [fontsLoaded, fontError] = useFonts({
     Inter_400Regular,
@@ -70,6 +107,7 @@ export default function RootLayout() {
           <GestureHandlerRootView style={{ flex: 1 }}>
             <KeyboardProvider>
               <AppProvider>
+                <JobAlertWatcher />
                 <RootLayoutNav />
               </AppProvider>
             </KeyboardProvider>

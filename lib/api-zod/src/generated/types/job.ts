@@ -22,4 +22,6 @@ export interface Job {
   postedAt: string;
   saved: boolean;
   matchScore?: number | null;
+  applyUrl?: string | null;
+  easyApply: boolean;
 }

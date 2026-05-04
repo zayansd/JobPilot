@@ -15,4 +15,6 @@ export interface UpdateProfileBody {
   experience?: number | null;
   careerField?: string | null;
   resumeText?: string | null;
+  jobAlertsEnabled?: boolean;
+  jobAlertKeywords?: string[];
 }

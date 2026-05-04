@@ -10,18 +10,24 @@ const DEFAULT_PROFILE = {
   name: "Alex Chen",
   email: "alex.chen@email.com",
   title: "Senior Software Engineer",
-  bio: "Passionate about building products that matter. 5+ years of experience across frontend, backend, and ML.",
+  bio: "Passionate about building products that matter.",
   location: "San Francisco, CA",
-  skills: ["React", "TypeScript", "Node.js", "Python", "Machine Learning"],
+  skills: ["React", "TypeScript", "Node.js", "Python"],
   experience: 5,
   careerField: "Software Engineering",
   resumeText: null,
   avatarUrl: null,
+  jobAlertsEnabled: false,
+  jobAlertKeywords: [] as string[],
   userId: "default",
 };
 
 async function ensureProfileExists() {
-  const existing = await db.select().from(profiles).where(eq(profiles.userId, "default")).limit(1);
+  const existing = await db
+    .select()
+    .from(profiles)
+    .where(eq(profiles.userId, "default"))
+    .limit(1);
   if (!existing[0]) {
     await db.insert(profiles).values(DEFAULT_PROFILE).onConflictDoNothing();
     return DEFAULT_PROFILE;
@@ -44,16 +50,19 @@ router.put("/profile", async (req, res) => {
     await ensureProfileExists();
     const body = req.body as {
       name: string;
-      title?: string;
-      bio?: string;
-      location?: string;
+      title?: string | null;
+      bio?: string | null;
+      location?: string | null;
       skills?: string[];
-      experience?: number;
-      careerField?: string;
-      resumeText?: string;
+      experience?: number | null;
+      careerField?: string | null;
+      resumeText?: string | null;
+      jobAlertsEnabled?: boolean;
+      jobAlertKeywords?: string[];
     };
 
-    const [updated] = await db.update(profiles)
+    const [updated] = await db
+      .update(profiles)
       .set({
         name: body.name,
         title: body.title ?? null,
@@ -63,6 +72,8 @@ router.put("/profile", async (req, res) => {
         experience: body.experience ?? null,
         careerField: body.careerField ?? null,
         resumeText: body.resumeText ?? null,
+        jobAlertsEnabled: body.jobAlertsEnabled ?? false,
+        jobAlertKeywords: body.jobAlertKeywords ?? [],
         updatedAt: new Date(),
       })
       .where(eq(profiles.userId, "default"))

@@ -52,6 +52,8 @@ export const GetJobsResponse = zod.object({
       postedAt: zod.string(),
       saved: zod.boolean(),
       matchScore: zod.number().nullish(),
+      applyUrl: zod.string().nullish(),
+      easyApply: zod.boolean(),
     }),
   ),
   total: zod.number(),
@@ -87,6 +89,8 @@ export const GetJobResponse = zod.object({
   postedAt: zod.string(),
   saved: zod.boolean(),
   matchScore: zod.number().nullish(),
+  applyUrl: zod.string().nullish(),
+  easyApply: zod.boolean(),
 });
 
 /**
@@ -113,6 +117,8 @@ export const GetSavedJobsResponseItem = zod.object({
   postedAt: zod.string(),
   saved: zod.boolean(),
   matchScore: zod.number().nullish(),
+  applyUrl: zod.string().nullish(),
+  easyApply: zod.boolean(),
 });
 export const GetSavedJobsResponse = zod.array(GetSavedJobsResponseItem);
 
@@ -151,7 +157,7 @@ export const GetApplicationsResponseItem = zod.object({
 export const GetApplicationsResponse = zod.array(GetApplicationsResponseItem);
 
 /**
- * @summary Create a new application entry
+ * @summary Track a new job application
  */
 export const CreateApplicationBody = zod.object({
   jobId: zod.string(),
@@ -164,7 +170,7 @@ export const CreateApplicationBody = zod.object({
 });
 
 /**
- * @summary Update application status
+ * @summary Update application status or notes
  */
 export const UpdateApplicationParams = zod.object({
   id: zod.coerce.string(),
@@ -190,7 +196,7 @@ export const UpdateApplicationResponse = zod.object({
 });
 
 /**
- * @summary Delete an application
+ * @summary Delete a tracked application
  */
 export const DeleteApplicationParams = zod.object({
   id: zod.coerce.string(),
@@ -211,6 +217,8 @@ export const GetProfileResponse = zod.object({
   careerField: zod.string().nullish(),
   resumeText: zod.string().nullish(),
   avatarUrl: zod.string().nullish(),
+  jobAlertsEnabled: zod.boolean(),
+  jobAlertKeywords: zod.array(zod.string()),
 });
 
 /**
@@ -225,6 +233,8 @@ export const UpdateProfileBody = zod.object({
   experience: zod.number().nullish(),
   careerField: zod.string().nullish(),
   resumeText: zod.string().nullish(),
+  jobAlertsEnabled: zod.boolean().optional(),
+  jobAlertKeywords: zod.array(zod.string()).optional(),
 });
 
 export const UpdateProfileResponse = zod.object({
@@ -239,6 +249,8 @@ export const UpdateProfileResponse = zod.object({
   careerField: zod.string().nullish(),
   resumeText: zod.string().nullish(),
   avatarUrl: zod.string().nullish(),
+  jobAlertsEnabled: zod.boolean(),
+  jobAlertKeywords: zod.array(zod.string()),
 });
 
 /**
@@ -295,7 +307,7 @@ export const AnalyzeResumeResponse = zod.object({
 });
 
 /**
- * @summary Generate interview questions for a job
+ * @summary Generate AI interview questions
  */
 export const GenerateInterviewQuestionsBody = zod.object({
   jobTitle: zod.string(),

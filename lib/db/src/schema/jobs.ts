@@ -1,4 +1,4 @@
-import { pgTable, text, boolean, timestamp, integer } from "drizzle-orm/pg-core";
+import { pgTable, text, boolean, timestamp } from "drizzle-orm/pg-core";
 
 export const jobs = pgTable("jobs", {
   id: text("id").primaryKey(),
@@ -13,6 +13,9 @@ export const jobs = pgTable("jobs", {
   requirements: text("requirements").array().notNull().default([]),
   skills: text("skills").array().notNull().default([]),
   postedAt: text("posted_at").notNull(),
+  applyUrl: text("apply_url"),
+  externalId: text("external_id"),
+  sourceApi: text("source_api").default("seed"),
   createdAt: timestamp("created_at").notNull().defaultNow(),
 });
 

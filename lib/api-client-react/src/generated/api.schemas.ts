@@ -34,6 +34,8 @@ export interface Job {
   postedAt: string;
   saved: boolean;
   matchScore?: number | null;
+  applyUrl?: string | null;
+  easyApply: boolean;
 }
 
 export interface JobsResponse {
@@ -113,6 +115,8 @@ export interface Profile {
   careerField?: string | null;
   resumeText?: string | null;
   avatarUrl?: string | null;
+  jobAlertsEnabled: boolean;
+  jobAlertKeywords: string[];
 }
 
 export interface UpdateProfileBody {
@@ -124,6 +128,8 @@ export interface UpdateProfileBody {
   experience?: number | null;
   careerField?: string | null;
   resumeText?: string | null;
+  jobAlertsEnabled?: boolean;
+  jobAlertKeywords?: string[];
 }
 
 export interface MatchScoreBody {

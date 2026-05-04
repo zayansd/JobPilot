@@ -1,4 +1,4 @@
-import { pgTable, text, integer, timestamp } from "drizzle-orm/pg-core";
+import { pgTable, text, integer, boolean, timestamp } from "drizzle-orm/pg-core";
 
 export const profiles = pgTable("profiles", {
   id: text("id").primaryKey(),
@@ -12,6 +12,8 @@ export const profiles = pgTable("profiles", {
   careerField: text("career_field"),
   resumeText: text("resume_text"),
   avatarUrl: text("avatar_url"),
+  jobAlertsEnabled: boolean("job_alerts_enabled").notNull().default(false),
+  jobAlertKeywords: text("job_alert_keywords").array().notNull().default([]),
   userId: text("user_id").notNull().default("default"),
   createdAt: timestamp("created_at").notNull().defaultNow(),
   updatedAt: timestamp("updated_at").notNull().defaultNow(),

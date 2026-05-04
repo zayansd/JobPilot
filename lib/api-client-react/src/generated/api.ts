@@ -521,7 +521,7 @@ export function useGetApplications<
 }
 
 /**
- * @summary Create a new application entry
+ * @summary Track a new job application
  */
 export const getCreateApplicationUrl = () => {
   return `/api/applications`;
@@ -584,7 +584,7 @@ export type CreateApplicationMutationBody = BodyType<CreateApplicationBody>;
 export type CreateApplicationMutationError = ErrorType<unknown>;
 
 /**
- * @summary Create a new application entry
+ * @summary Track a new job application
  */
 export const useCreateApplication = <
   TError = ErrorType<unknown>,
@@ -607,7 +607,7 @@ export const useCreateApplication = <
 };
 
 /**
- * @summary Update application status
+ * @summary Update application status or notes
  */
 export const getUpdateApplicationUrl = (id: string) => {
   return `/api/applications/${id}`;
@@ -627,7 +627,7 @@ export const updateApplication = async (
 };
 
 export const getUpdateApplicationMutationOptions = <
-  TError = ErrorType<unknown>,
+  TError = ErrorType<void>,
   TContext = unknown,
 >(options?: {
   mutation?: UseMutationOptions<
@@ -668,13 +668,13 @@ export type UpdateApplicationMutationResult = NonNullable<
   Awaited<ReturnType<typeof updateApplication>>
 >;
 export type UpdateApplicationMutationBody = BodyType<UpdateApplicationBody>;
-export type UpdateApplicationMutationError = ErrorType<unknown>;
+export type UpdateApplicationMutationError = ErrorType<void>;
 
 /**
- * @summary Update application status
+ * @summary Update application status or notes
  */
 export const useUpdateApplication = <
-  TError = ErrorType<unknown>,
+  TError = ErrorType<void>,
   TContext = unknown,
 >(options?: {
   mutation?: UseMutationOptions<
@@ -694,7 +694,7 @@ export const useUpdateApplication = <
 };
 
 /**
- * @summary Delete an application
+ * @summary Delete a tracked application
  */
 export const getDeleteApplicationUrl = (id: string) => {
   return `/api/applications/${id}`;
@@ -755,7 +755,7 @@ export type DeleteApplicationMutationResult = NonNullable<
 export type DeleteApplicationMutationError = ErrorType<unknown>;
 
 /**
- * @summary Delete an application
+ * @summary Delete a tracked application
  */
 export const useDeleteApplication = <
   TError = ErrorType<unknown>,
@@ -1195,7 +1195,7 @@ export const useAnalyzeResume = <
 };
 
 /**
- * @summary Generate interview questions for a job
+ * @summary Generate AI interview questions
  */
 export const getGenerateInterviewQuestionsUrl = () => {
   return `/api/ai/interview-questions`;
@@ -1262,7 +1262,7 @@ export type GenerateInterviewQuestionsMutationBody =
 export type GenerateInterviewQuestionsMutationError = ErrorType<unknown>;
 
 /**
- * @summary Generate interview questions for a job
+ * @summary Generate AI interview questions
  */
 export const useGenerateInterviewQuestions = <
   TError = ErrorType<unknown>,

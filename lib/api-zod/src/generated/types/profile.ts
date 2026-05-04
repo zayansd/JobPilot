@@ -18,4 +18,6 @@ export interface Profile {
   careerField?: string | null;
   resumeText?: string | null;
   avatarUrl?: string | null;
+  jobAlertsEnabled: boolean;
+  jobAlertKeywords: string[];
 }
