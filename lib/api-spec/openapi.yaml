@@ -3,20 +3,27 @@ info:
   # Do not change the title, if the title changes, the import paths will be broken
   title: Api
   version: 0.1.0
-  description: API specification
+  description: JobPilot AI Career Assistant API
 servers:
   - url: /api
     description: Base API path
 tags:
   - name: health
     description: Health operations
+  - name: jobs
+    description: Job listings and search
+  - name: applications
+    description: Application tracker
+  - name: profile
+    description: User profile
+  - name: ai
+    description: AI-powered features
 paths:
   /healthz:
     get:
       operationId: healthCheck
       tags: [health]
       summary: Health check
-      description: Returns server health status
       responses:
         "200":
           description: Healthy
@@ -24,6 +31,303 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/HealthStatus"
+
+  /jobs:
+    get:
+      operationId: getJobs
+      tags: [jobs]
+      summary: Get job listings with pagination and filters
+      parameters:
+        - name: page
+          in: query
+          schema:
+            type: integer
+            default: 1
+        - name: limit
+          in: query
+          schema:
+            type: integer
+            default: 20
+        - name: query
+          in: query
+          schema:
+            type: string
+        - name: location
+          in: query
+          schema:
+            type: string
+        - name: remote
+          in: query
+          schema:
+            type: boolean
+        - name: role
+          in: query
+          schema:
+            type: string
+      responses:
+        "200":
+          description: Job listings
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/JobsResponse"
+
+  /jobs/{id}:
+    get:
+      operationId: getJob
+      tags: [jobs]
+      summary: Get job by ID
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        "200":
+          description: Job details
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Job"
+        "404":
+          description: Job not found
+
+  /jobs/saved:
+    get:
+      operationId: getSavedJobs
+      tags: [jobs]
+      summary: Get saved/bookmarked jobs
+      responses:
+        "200":
+          description: Saved jobs
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Job"
+
+  /jobs/{id}/save:
+    post:
+      operationId: toggleSaveJob
+      tags: [jobs]
+      summary: Save or unsave a job
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ToggleSaveJobBody"
+      responses:
+        "200":
+          description: Save status updated
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/SaveJobResponse"
+
+  /applications:
+    get:
+      operationId: getApplications
+      tags: [applications]
+      summary: Get all tracked applications
+      responses:
+        "200":
+          description: Applications list
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Application"
+    post:
+      operationId: createApplication
+      tags: [applications]
+      summary: Create a new application entry
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CreateApplicationBody"
+      responses:
+        "201":
+          description: Application created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Application"
+
+  /applications/{id}:
+    put:
+      operationId: updateApplication
+      tags: [applications]
+      summary: Update application status
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/UpdateApplicationBody"
+      responses:
+        "200":
+          description: Application updated
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Application"
+    delete:
+      operationId: deleteApplication
+      tags: [applications]
+      summary: Delete an application
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        "204":
+          description: Application deleted
+
+  /profile:
+    get:
+      operationId: getProfile
+      tags: [profile]
+      summary: Get user profile
+      responses:
+        "200":
+          description: User profile
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Profile"
+    put:
+      operationId: updateProfile
+      tags: [profile]
+      summary: Update user profile
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/UpdateProfileBody"
+      responses:
+        "200":
+          description: Profile updated
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Profile"
+
+  /ai/match-score:
+    post:
+      operationId: getMatchScore
+      tags: [ai]
+      summary: Get AI match score for a job
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/MatchScoreBody"
+      responses:
+        "200":
+          description: Match score result
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/MatchScoreResponse"
+
+  /ai/cover-letter:
+    post:
+      operationId: generateCoverLetter
+      tags: [ai]
+      summary: Generate AI cover letter
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CoverLetterBody"
+      responses:
+        "200":
+          description: Generated cover letter
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/CoverLetterResponse"
+
+  /ai/resume-analyze:
+    post:
+      operationId: analyzeResume
+      tags: [ai]
+      summary: Analyze resume with AI
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ResumeAnalyzeBody"
+      responses:
+        "200":
+          description: Resume analysis result
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ResumeAnalysisResponse"
+
+  /ai/interview-questions:
+    post:
+      operationId: generateInterviewQuestions
+      tags: [ai]
+      summary: Generate interview questions for a job
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/InterviewQuestionsBody"
+      responses:
+        "200":
+          description: Interview questions
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/InterviewQuestionsResponse"
+
+  /ai/interview-feedback:
+    post:
+      operationId: getInterviewFeedback
+      tags: [ai]
+      summary: Get AI feedback on an interview answer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/InterviewFeedbackBody"
+      responses:
+        "200":
+          description: Interview feedback
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/InterviewFeedbackResponse"
+
 components:
   schemas:
     HealthStatus:
@@ -31,6 +335,378 @@ components:
       properties:
         status:
           type: string
-      required:
-        - status
+      required: [status]
 
+    Job:
+      type: object
+      properties:
+        id:
+          type: string
+        title:
+          type: string
+        company:
+          type: string
+        companyLogo:
+          type: string
+          nullable: true
+        location:
+          type: string
+        salary:
+          type: string
+          nullable: true
+        type:
+          type: string
+          enum: [full-time, part-time, contract, internship, remote]
+        remote:
+          type: boolean
+        description:
+          type: string
+        requirements:
+          type: array
+          items:
+            type: string
+        skills:
+          type: array
+          items:
+            type: string
+        postedAt:
+          type: string
+        saved:
+          type: boolean
+        matchScore:
+          type: integer
+          nullable: true
+      required: [id, title, company, location, type, remote, description, requirements, skills, postedAt, saved]
+
+    JobsResponse:
+      type: object
+      properties:
+        jobs:
+          type: array
+          items:
+            $ref: "#/components/schemas/Job"
+        total:
+          type: integer
+        page:
+          type: integer
+        totalPages:
+          type: integer
+      required: [jobs, total, page, totalPages]
+
+    ToggleSaveJobBody:
+      type: object
+      properties:
+        saved:
+          type: boolean
+      required: [saved]
+
+    SaveJobResponse:
+      type: object
+      properties:
+        saved:
+          type: boolean
+        jobId:
+          type: string
+      required: [saved, jobId]
+
+    Application:
+      type: object
+      properties:
+        id:
+          type: string
+        jobId:
+          type: string
+        jobTitle:
+          type: string
+        company:
+          type: string
+        companyLogo:
+          type: string
+          nullable: true
+        location:
+          type: string
+        status:
+          type: string
+          enum: [applied, interview, offer, rejected]
+        appliedAt:
+          type: string
+        updatedAt:
+          type: string
+        notes:
+          type: string
+          nullable: true
+        salary:
+          type: string
+          nullable: true
+      required: [id, jobId, jobTitle, company, location, status, appliedAt, updatedAt]
+
+    CreateApplicationBody:
+      type: object
+      properties:
+        jobId:
+          type: string
+        jobTitle:
+          type: string
+        company:
+          type: string
+        companyLogo:
+          type: string
+          nullable: true
+        location:
+          type: string
+        salary:
+          type: string
+          nullable: true
+        notes:
+          type: string
+          nullable: true
+      required: [jobId, jobTitle, company, location]
+
+    UpdateApplicationBody:
+      type: object
+      properties:
+        status:
+          type: string
+          enum: [applied, interview, offer, rejected]
+        notes:
+          type: string
+          nullable: true
+      required: [status]
+
+    Profile:
+      type: object
+      properties:
+        id:
+          type: string
+        name:
+          type: string
+        email:
+          type: string
+        title:
+          type: string
+          nullable: true
+        bio:
+          type: string
+          nullable: true
+        location:
+          type: string
+          nullable: true
+        skills:
+          type: array
+          items:
+            type: string
+        experience:
+          type: integer
+          nullable: true
+        careerField:
+          type: string
+          nullable: true
+        resumeText:
+          type: string
+          nullable: true
+        avatarUrl:
+          type: string
+          nullable: true
+      required: [id, name, email, skills]
+
+    UpdateProfileBody:
+      type: object
+      properties:
+        name:
+          type: string
+        title:
+          type: string
+          nullable: true
+        bio:
+          type: string
+          nullable: true
+        location:
+          type: string
+          nullable: true
+        skills:
+          type: array
+          items:
+            type: string
+        experience:
+          type: integer
+          nullable: true
+        careerField:
+          type: string
+          nullable: true
+        resumeText:
+          type: string
+          nullable: true
+      required: [name]
+
+    MatchScoreBody:
+      type: object
+      properties:
+        jobId:
+          type: string
+        jobTitle:
+          type: string
+        jobDescription:
+          type: string
+        requiredSkills:
+          type: array
+          items:
+            type: string
+        userSkills:
+          type: array
+          items:
+            type: string
+        userExperience:
+          type: integer
+          nullable: true
+        resumeText:
+          type: string
+          nullable: true
+      required: [jobId, jobTitle, jobDescription, requiredSkills, userSkills]
+
+    MatchScoreResponse:
+      type: object
+      properties:
+        score:
+          type: integer
+        explanation:
+          type: string
+        strengths:
+          type: array
+          items:
+            type: string
+        gaps:
+          type: array
+          items:
+            type: string
+      required: [score, explanation, strengths, gaps]
+
+    CoverLetterBody:
+      type: object
+      properties:
+        jobTitle:
+          type: string
+        company:
+          type: string
+        jobDescription:
+          type: string
+        userName:
+          type: string
+        userSkills:
+          type: array
+          items:
+            type: string
+        userExperience:
+          type: integer
+          nullable: true
+        resumeText:
+          type: string
+          nullable: true
+      required: [jobTitle, company, jobDescription, userName, userSkills]
+
+    CoverLetterResponse:
+      type: object
+      properties:
+        coverLetter:
+          type: string
+      required: [coverLetter]
+
+    ResumeAnalyzeBody:
+      type: object
+      properties:
+        resumeText:
+          type: string
+      required: [resumeText]
+
+    ResumeAnalysisResponse:
+      type: object
+      properties:
+        score:
+          type: integer
+        summary:
+          type: string
+        strengths:
+          type: array
+          items:
+            type: string
+        improvements:
+          type: array
+          items:
+            type: string
+        skills:
+          type: array
+          items:
+            type: string
+        experienceYears:
+          type: integer
+      required: [score, summary, strengths, improvements, skills, experienceYears]
+
+    InterviewQuestionsBody:
+      type: object
+      properties:
+        jobTitle:
+          type: string
+        company:
+          type: string
+        jobDescription:
+          type: string
+        userSkills:
+          type: array
+          items:
+            type: string
+      required: [jobTitle, company, jobDescription, userSkills]
+
+    InterviewQuestionsResponse:
+      type: object
+      properties:
+        questions:
+          type: array
+          items:
+            $ref: "#/components/schemas/InterviewQuestion"
+      required: [questions]
+
+    InterviewQuestion:
+      type: object
+      properties:
+        id:
+          type: string
+        question:
+          type: string
+        category:
+          type: string
+          enum: [behavioral, technical, situational, cultural]
+        difficulty:
+          type: string
+          enum: [easy, medium, hard]
+        tips:
+          type: string
+      required: [id, question, category, difficulty, tips]
+
+    InterviewFeedbackBody:
+      type: object
+      properties:
+        question:
+          type: string
+        answer:
+          type: string
+        jobTitle:
+          type: string
+      required: [question, answer, jobTitle]
+
+    InterviewFeedbackResponse:
+      type: object
+      properties:
+        score:
+          type: integer
+        feedback:
+          type: string
+        strengths:
+          type: array
+          items:
+            type: string
+        improvements:
+          type: array
+          items:
+            type: string
+        sampleAnswer:
+          type: string
+      required: [score, feedback, strengths, improvements, sampleAnswer]

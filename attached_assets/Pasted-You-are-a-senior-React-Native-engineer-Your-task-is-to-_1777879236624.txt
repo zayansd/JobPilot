@@ -1,0 +1,249 @@
+You are a senior React Native engineer.
+
+Your task is to build a production-ready AI-powered mobile application called "JobPilot".
+
+This is NOT a demo project. All features must be real, dynamic, and fully functional.
+
+I will provide Figma designs — you MUST follow them exactly (pixel-perfect). Do NOT skip any feature.
+
+---
+
+## 🔒 STRICT RULES
+
+1. Do NOT use hardcoded or demo data
+2. Do NOT fake AI responses
+3. All features must be connected to real backend APIs
+4. Build module-by-module (not everything at once)
+5. Stop after each module for review
+6. Do NOT rewrite unnecessarily — maintain structure
+
+---
+
+## 🧱 ARCHITECTURE (MANDATORY)
+
+Use clean and scalable architecture:
+
+src/
+
+* presentation/ (screens, components)
+* domain/ (use cases, interfaces)
+* data/ (API services, repositories)
+* store/ (state management)
+
+Patterns:
+✔ MVVM-like structure
+✔ Repository Pattern
+✔ Single Source of Truth
+✔ Separation of concerns
+
+---
+
+## ⚙️ TECH STACK
+
+* React Native (latest stable)
+* TypeScript (MANDATORY)
+* React Navigation
+* Zustand / Redux Toolkit (state management)
+* React Query (server state + caching)
+* Axios (API calls)
+* Firebase (Auth + optional backend)
+* AsyncStorage (local storage)
+* AI APIs (OpenAI or similar)
+
+---
+
+## 🔐 AUTHENTICATION
+
+* Google Sign-In (Firebase Auth)
+* Proper login flow:
+
+  * Success / failure handling
+  * Session persistence
+* Store user profile (name, email, image)
+
+---
+
+## 📱 CORE FEATURES (DO NOT SKIP)
+
+### 1. Job Feed (DYNAMIC)
+
+* Load jobs from API (NOT static)
+* Pagination (infinite scroll)
+* Filters:
+
+  * Role
+  * Location
+  * Remote
+
+---
+
+### 2. Job Details
+
+* Full job description
+* Apply button
+* Save/bookmark job
+
+---
+
+### 3. AI MATCH SCORE (REAL)
+
+* Compare user profile/resume with job
+* Generate match score dynamically
+* Show explanation
+
+---
+
+### 4. AI AUTO APPLY
+
+* Generate cover letter using AI API
+* Editable by user
+* Submit application
+
+---
+
+### 5. RESUME ANALYZER
+
+* Upload PDF
+* Extract text (use library)
+* Analyze skills + experience
+* Provide AI feedback
+
+---
+
+### 6. INTERVIEW PREP
+
+* Generate interview questions (AI)
+* Simulate Q&A
+* Feedback system
+
+---
+
+### 7. APPLICATION TRACKER
+
+* Track applied jobs
+* Status:
+
+  * Applied
+  * Interview
+  * Rejected
+* Stored in backend (NOT local only)
+
+---
+
+### 8. PROFILE
+
+* Editable user info
+* Skills and experience
+* Save to backend
+
+---
+
+### 9. NOTIFICATIONS (OPTIONAL)
+
+* Job updates
+* AI suggestions
+
+---
+
+## 🧠 AI INTEGRATION (CRITICAL)
+
+Use real AI APIs.
+
+Implement:
+
+* Streaming responses (if possible)
+* Retry logic
+* Error handling
+
+Do NOT:
+❌ Hardcode responses
+❌ Use fake AI text
+
+---
+
+## 📶 OFFLINE SUPPORT
+
+* Cache data using AsyncStorage / React Query
+* Show data offline
+* Sync when online
+
+---
+
+## 🎨 UI REQUIREMENTS
+
+* Pixel-perfect Figma
+* Consistent design system
+* Full dark/light mode
+* Smooth animations
+* Proper spacing and alignment
+
+---
+
+## ⚡ PERFORMANCE
+
+* Optimize re-renders
+* Use FlatList for large data
+* Avoid unnecessary state updates
+
+---
+
+## 🧪 VALIDATION
+
+Before completion:
+✔ Jobs are dynamic
+✔ AI features work
+✔ Resume analysis works
+✔ No hardcoded data
+✔ UI matches design
+
+---
+
+## 📦 WORKFLOW
+
+Step 1:
+
+* Analyze Figma
+* List all screens
+
+Step 2:
+
+* Setup project structure
+
+Step 3:
+
+* Implement modules one by one:
+
+  1. Auth
+  2. Job feed
+  3. Job details
+  4. AI features
+  5. Tracker
+  6. Profile
+
+Stop after each module.
+
+---
+
+## 🚫 STRICTLY FORBIDDEN
+
+* Static job list
+* Fake AI responses
+* Dummy apply flow
+* Non-functional buttons
+
+---
+
+## 🎯 FINAL GOAL
+
+Build a real AI-powered job platform like:
+
+* LinkedIn Jobs
+* AI career assistant
+
+Must be:
+✔ Functional
+✔ Intelligent
+✔ Scalable
+✔ Production-ready
+
+Start by analyzing what is currently static vs dynamic before implementation.

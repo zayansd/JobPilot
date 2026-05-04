@@ -1,0 +1,14 @@
+uploads = []
+outputs = []
+
+[[generated]]
+id = "JBQDhdvhjig5bRrz4_ueY"
+uri = "file://artifacts/mobile/assets/images/icon.png"
+type = "image"
+title = "jobpilot icon"
+
+[[generated]]
+id = "LW3c71r9WH7-b5KcEg58v"
+uri = "file://artifacts/mobile/assets/images/splash.png"
+type = "image"
+title = "jobpilot splash"
