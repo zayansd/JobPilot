@@ -16,8 +16,9 @@ import { SafeAreaProvider } from "react-native-safe-area-context";
 import { setBaseUrl } from "@workspace/api-client-react";
 
 import { ErrorBoundary } from "@/components/ErrorBoundary";
-import { AppProvider } from "@/context/AppContext";
-import { checkForNewJobAlerts } from "@/services/notifications";
+import { AuthInitializer } from "@/components/AuthInitializer";
+import { useAuthStore } from "@/store/authStore";
+import "../src/lib/firebase"; // Initialize Firebase
 
 if (process.env.EXPO_PUBLIC_DOMAIN) {
   setBaseUrl(`https://${process.env.EXPO_PUBLIC_DOMAIN}`);
@@ -36,16 +37,19 @@ const queryClient = new QueryClient({
 
 function RootLayoutNav() {
   return (
-    <Stack screenOptions={{ headerShown: false }}>
-      <Stack.Screen name="index" />
-      <Stack.Screen name="(onboarding)" />
-      <Stack.Screen name="(tabs)" />
-      <Stack.Screen name="job/[id]" options={{ headerShown: false, presentation: "card" }} />
-      <Stack.Screen name="ai/auto-apply" options={{ headerShown: false, presentation: "modal" }} />
-      <Stack.Screen name="ai/resume-analyzer" options={{ headerShown: false, presentation: "card" }} />
-      <Stack.Screen name="ai/interview-prep" options={{ headerShown: false, presentation: "card" }} />
-      <Stack.Screen name="settings" options={{ headerShown: false, presentation: "card" }} />
-    </Stack>
+    <>
+      <AuthInitializer />
+      <Stack screenOptions={{ headerShown: false }}>
+        <Stack.Screen name="index" />
+        <Stack.Screen name="(onboarding)" />
+        <Stack.Screen name="(tabs)" />
+        <Stack.Screen name="job/[id]" options={{ headerShown: false, presentation: "card" }} />
+        <Stack.Screen name="ai/auto-apply" options={{ headerShown: false, presentation: "modal" }} />
+        <Stack.Screen name="ai/resume-analyzer" options={{ headerShown: false, presentation: "card" }} />
+        <Stack.Screen name="ai/interview-prep" options={{ headerShown: false, presentation: "card" }} />
+        <Stack.Screen name="settings" options={{ headerShown: false, presentation: "card" }} />
+      </Stack>
+    </>
   );
 }
 

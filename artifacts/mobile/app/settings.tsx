@@ -1,4 +1,4 @@
-import React from "react";
+import React, { useState } from "react";
 import {
   View,
   Text,
@@ -12,32 +12,34 @@ import {
 import { useRouter } from "expo-router";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { Feather } from "@expo/vector-icons";
-import { useColorScheme } from "react-native";
+import { LinearGradient } from "expo-linear-gradient";
+import Animated, { FadeInDown } from "react-native-reanimated";
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import { useColors } from "@/hooks/useColors";
-import { useApp } from "@/context/AppContext";
+import { useAuthStore } from "@/store/authStore";
 
 export default function SettingsScreen() {
   const router = useRouter();
   const insets = useSafeAreaInsets();
   const colors = useColors();
-  const colorScheme = useColorScheme();
-  const { setIsOnboarded } = useApp();
+  const { signOut } = useAuthStore();
+
+  const [emailAlerts, setEmailAlerts] = useState(true);
+  const [pushNotifications, setPushNotifications] = useState(false);
 
   const webTopPad = Platform.OS === "web" ? 67 : 0;
 
-  const handleReset = () => {
+  const handleSignOut = () => {
     Alert.alert(
-      "Reset App",
-      "This will clear all your data and restart onboarding. Continue?",
+      "Sign Out",
+      "Are you sure you want to sign out?",
       [
         { text: "Cancel", style: "cancel" },
         {
-          text: "Reset",
+          text: "Sign Out",
           style: "destructive",
           onPress: async () => {
-            await AsyncStorage.clear();
-            await setIsOnboarded(false);
+            await signOut();
             router.replace("/(onboarding)/welcome");
           },
         },
@@ -47,30 +49,49 @@ export default function SettingsScreen() {
 
   const sections = [
     {
-      title: "AI Features",
+      title: "Account & Privacy",
       items: [
-        { icon: "zap", label: "AI Match Scoring", description: "Auto-score jobs based on your profile", toggle: true, value: true },
-        { icon: "bell", label: "Job Alerts", description: "Get notified about matching jobs", toggle: true, value: false },
+        {
+          icon: "shield",
+          label: "Account Security",
+          description: "Manage passwords and 2FA",
+          onPress: () => {},
+        },
+        {
+          icon: "bell",
+          label: "Notification Preferences",
+          description: "Control how you receive updates",
+          onPress: () => {},
+        },
       ],
     },
     {
-      title: "Account",
+      title: "Intelligence",
       items: [
-        { icon: "user", label: "Edit Profile", onPress: () => router.push("/(tabs)/profile") },
-        { icon: "shield", label: "Privacy", onPress: () => {} },
+        {
+          icon: "brain",
+          label: "AI Calibration",
+          description: "Fine-tune your job matching co-pilot",
+          onPress: () => {},
+        },
       ],
     },
     {
-      title: "Support",
+      title: "Support & Legal",
       items: [
-        { icon: "help-circle", label: "Help & FAQ", onPress: () => {} },
-        { icon: "message-square", label: "Send Feedback", onPress: () => {} },
-      ],
-    },
-    {
-      title: "App",
-      items: [
-        { icon: "refresh-cw", label: "Reset & Restart Onboarding", onPress: handleReset, destructive: true },
+        {
+          icon: "lock",
+          label: "Privacy Policy",
+          description: "How we handle your data",
+          onPress: () => {},
+          external: true,
+        },
+        {
+          icon: "help-circle",
+          label: "Help Center",
+          description: "Guides and customer support",
+          onPress: () => {},
+        },
       ],
     },
   ];
@@ -89,45 +110,76 @@ export default function SettingsScreen() {
         contentContainerStyle={[styles.scroll, { paddingBottom: insets.bottom + 40 }]}
         showsVerticalScrollIndicator={false}
       >
-        {sections.map((section) => (
-          <View key={section.title} style={styles.section}>
-            <Text style={[styles.sectionTitle, { color: colors.mutedForeground }]}>{section.title}</Text>
-            <View style={[styles.sectionCard, { backgroundColor: colors.card, borderColor: colors.border }]}>
-              {section.items.map((item, index) => (
-                <TouchableOpacity
-                  key={item.label}
-                  style={[styles.row, index > 0 && { borderTopWidth: 1, borderTopColor: colors.border }]}
-                  onPress={item.onPress}
-                  disabled={item.toggle}
-                  activeOpacity={item.toggle ? 1 : 0.7}
-                >
-                  <View style={[styles.rowIcon, { backgroundColor: (item as any).destructive ? colors.destructive + "18" : colors.accent }]}>
-                    <Feather name={item.icon as any} size={16} color={(item as any).destructive ? colors.destructive : colors.primary} />
-                  </View>
-                  <View style={styles.rowContent}>
-                    <Text style={[styles.rowLabel, { color: (item as any).destructive ? colors.destructive : colors.foreground }]}>
-                      {item.label}
-                    </Text>
-                    {(item as any).description && (
-                      <Text style={[styles.rowDesc, { color: colors.mutedForeground }]}>{(item as any).description}</Text>
+        <Animated.View entering={FadeInDown.duration(400)} style={styles.content}>
+          {sections.map((section, sectionIndex) => (
+            <View key={section.title} style={styles.section}>
+              <Text style={[styles.sectionTitle, { color: colors.mutedForeground }]}>{section.title}</Text>
+              <View style={[styles.sectionCard, { backgroundColor: colors.card, borderColor: colors.border }]}>
+                {section.items.map((item, index) => (
+                  <TouchableOpacity
+                    key={item.label}
+                    style={[styles.row, index > 0 && { borderTopWidth: 1, borderTopColor: colors.border }]}
+                    onPress={item.onPress}
+                    activeOpacity={0.7}
+                  >
+                    <View style={[styles.rowIcon, { backgroundColor: colors.primary + "15" }]}>
+                      <Feather name={item.icon as any} size={18} color={colors.primary} />
+                    </View>
+                    <View style={styles.rowContent}>
+                      <Text style={[styles.rowLabel, { color: colors.foreground }]}>
+                        {item.label}
+                      </Text>
+                      <Text style={[styles.rowDesc, { color: colors.mutedForeground }]}>{item.description}</Text>
+                    </View>
+                    {item.external && (
+                      <Feather name="external-link" size={16} color={colors.mutedForeground} />
                     )}
-                  </View>
-                  {item.toggle ? (
-                    <Switch
-                      value={(item as any).value}
-                      trackColor={{ true: colors.primary }}
-                      thumbColor="#FFFFFF"
-                    />
-                  ) : !((item as any).destructive) ? (
-                    <Feather name="chevron-right" size={16} color={colors.mutedForeground} />
-                  ) : null}
-                </TouchableOpacity>
-              ))}
+                  </TouchableOpacity>
+                ))}
+              </View>
+            </View>
+          ))}
+
+          {/* Notification Toggles */}
+          <View style={styles.section}>
+            <Text style={[styles.sectionTitle, { color: colors.mutedForeground }]}>Notifications</Text>
+            <View style={[styles.sectionCard, { backgroundColor: colors.card, borderColor: colors.border }]}>
+              <View style={styles.toggleRow}>
+                <View style={styles.toggleContent}>
+                  <Text style={[styles.toggleLabel, { color: colors.foreground }]}>Email Alerts</Text>
+                  <Text style={[styles.toggleDesc, { color: colors.mutedForeground }]}>Receive job updates via email</Text>
+                </View>
+                <Switch
+                  value={emailAlerts}
+                  onValueChange={setEmailAlerts}
+                  trackColor={{ true: colors.primary }}
+                  thumbColor="#FFFFFF"
+                />
+              </View>
+              <View style={[styles.toggleRow, { borderTopWidth: 1, borderTopColor: colors.border }]}>
+                <View style={styles.toggleContent}>
+                  <Text style={[styles.toggleLabel, { color: colors.foreground }]}>Push Notifications</Text>
+                  <Text style={[styles.toggleDesc, { color: colors.mutedForeground }]}>Get instant notifications on your device</Text>
+                </View>
+                <Switch
+                  value={pushNotifications}
+                  onValueChange={setPushNotifications}
+                  trackColor={{ true: colors.primary }}
+                  thumbColor="#FFFFFF"
+                />
+              </View>
             </View>
           </View>
-        ))}
 
-        <Text style={[styles.version, { color: colors.mutedForeground }]}>JobPilot v1.0.0</Text>
+          {/* Sign Out Button */}
+          <TouchableOpacity
+            style={[styles.signOutBtn, { backgroundColor: colors.destructive }]}
+            onPress={handleSignOut}
+          >
+            <Feather name="log-out" size={18} color="#FFFFFF" />
+            <Text style={styles.signOutText}>Sign Out</Text>
+          </TouchableOpacity>
+        </Animated.View>
       </ScrollView>
     </View>
   );

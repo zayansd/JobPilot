@@ -1,11 +1,11 @@
 import { Redirect } from "expo-router";
 import React from "react";
 import { View, ActivityIndicator } from "react-native";
-import { useApp } from "@/context/AppContext";
+import { useAuthStore } from "@/store/authStore";
 import { useColors } from "@/hooks/useColors";
 
 export default function Index() {
-  const { isOnboarded, isLoading } = useApp();
+  const { user, isOnboarded, isLoading } = useAuthStore();
   const colors = useColors();
 
   if (isLoading) {
@@ -16,8 +16,12 @@ export default function Index() {
     );
   }
 
-  if (!isOnboarded) {
+  if (!user) {
     return <Redirect href="/(onboarding)/welcome" />;
+  }
+
+  if (!isOnboarded) {
+    return <Redirect href="/(onboarding)/career-field" />;
   }
 
   return <Redirect href="/(tabs)" />;

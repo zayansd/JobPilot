@@ -22,7 +22,7 @@ import {
   useGetInterviewFeedback,
 } from "@workspace/api-client-react";
 import { useColors } from "@/hooks/useColors";
-import { useApp } from "@/context/AppContext";
+import { useAuthStore } from "@/store/authStore";
 import { useGetProfile } from "@workspace/api-client-react";
 
 interface Question {
@@ -44,7 +44,7 @@ export default function InterviewPrepScreen() {
   const router = useRouter();
   const insets = useSafeAreaInsets();
   const colors = useColors();
-  const { profile } = useApp();
+  const { profile } = useAuthStore();
   const { data: profileData } = useGetProfile();
 
   const [step, setStep] = useState<"setup" | "questions" | "practice">("setup");

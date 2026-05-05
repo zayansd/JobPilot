@@ -19,14 +19,14 @@ import * as Haptics from "expo-haptics";
 import { useGenerateCoverLetter, useCreateApplication } from "@workspace/api-client-react";
 import { useQueryClient } from "@tanstack/react-query";
 import { useColors } from "@/hooks/useColors";
-import { useApp } from "@/context/AppContext";
+import { useAuthStore } from "@/store/authStore";
 
 export default function AutoApplyScreen() {
   const params = useLocalSearchParams<{ jobId: string; jobTitle: string; company: string; description: string }>();
   const router = useRouter();
   const insets = useSafeAreaInsets();
   const colors = useColors();
-  const { profile } = useApp();
+  const { profile } = useAuthStore();
   const queryClient = useQueryClient();
 
   const [step, setStep] = useState<"generate" | "edit" | "success">("generate");

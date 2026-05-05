@@ -18,6 +18,8 @@ import { useGetProfile, useUpdateProfile } from "@workspace/api-client-react";
 import { useQueryClient } from "@tanstack/react-query";
 import * as Haptics from "expo-haptics";
 import { useColors } from "@/hooks/useColors";
+import { useAuthStore } from "@/store/authStore";
+import { signOutFromFirebase } from "@/services/auth";
 import { SkillChip } from "@/components/SkillChip";
 import {
   requestNotificationPermissions,
@@ -30,8 +32,22 @@ export default function ProfileScreen() {
   const colors = useColors();
   const queryClient = useQueryClient();
 
-  const { data: profile, isLoading } = useGetProfile();
-  const { mutate: updateProfile, isPending } = useUpdateProfile();
+  const { signOut } = useAuthStore();
+
+  const handleSignOut = async () => {
+    Alert.alert("Sign Out", "Are you sure you want to sign out?", [
+      { text: "Cancel", style: "cancel" },
+      {
+        text: "Sign Out",
+        style: "destructive",
+        onPress: async () => {
+          await signOutFromFirebase();
+          signOut();
+          router.replace("/");
+        },
+      },
+    ]);
+  };
 
   const [isEditing, setIsEditing] = useState(false);
   const [name, setName] = useState("");
@@ -147,7 +163,7 @@ export default function ProfileScreen() {
   }
 
   return (
-    <View style={[styles.container, { backgroundColor: colors.background }]}>
+    <View style={[styles.container, { backgroundColor: colors.background }]}> 
       <ScrollView
         contentContainerStyle={[
           styles.scroll,
@@ -162,12 +178,6 @@ export default function ProfileScreen() {
         <View style={styles.headerRow}>
           <Text style={[styles.title, { color: colors.foreground }]}>Profile</Text>
           <View style={styles.headerActions}>
-            <TouchableOpacity
-              onPress={() => router.push("/settings")}
-              style={[styles.iconBtn, { backgroundColor: colors.card, borderColor: colors.border }]}
-            >
-              <Feather name="settings" size={18} color={colors.mutedForeground} />
-            </TouchableOpacity>
             <TouchableOpacity
               onPress={() => (isEditing ? handleSave() : setIsEditing(true))}
               style={[
@@ -188,306 +198,76 @@ export default function ProfileScreen() {
                 {isPending ? "Saving..." : isEditing ? "Save" : "Edit"}
               </Text>
             </TouchableOpacity>
-          </View>
-        </View>
-
-        {/* Avatar Card */}
-        <LinearGradient
-          colors={[colors.primary, colors.tertiary ?? "#7C3AED"]}
-          start={{ x: 0, y: 0 }}
-          end={{ x: 1, y: 1 }}
-          style={styles.avatarCard}
-        >
-          <View style={styles.avatarCircle}>
-            <Text style={styles.avatarText}>
-              {(profile?.name ?? "U").substring(0, 2).toUpperCase()}
-            </Text>
-          </View>
-          <View style={{ flex: 1 }}>
-            {isEditing ? (
-              <TextInput
-                style={[
-                  styles.editInput,
-                  { color: "#FFFFFF", borderBottomColor: "rgba(255,255,255,0.4)" },
-                ]}
-                value={name}
-                onChangeText={setName}
-                placeholder="Your name"
-                placeholderTextColor="rgba(255,255,255,0.5)"
-              />
-            ) : (
-              <Text style={styles.avatarName}>{profile?.name ?? ""}</Text>
-            )}
-            {isEditing ? (
-              <TextInput
-                style={[
-                  styles.editInputSm,
-                  {
-                    color: "rgba(255,255,255,0.8)",
-                    borderBottomColor: "rgba(255,255,255,0.3)",
-                  },
-                ]}
-                value={title}
-                onChangeText={setTitle}
-                placeholder="Job title"
-                placeholderTextColor="rgba(255,255,255,0.4)"
-              />
-            ) : (
-              <Text style={styles.avatarTitle}>
-                {profile?.title ?? "Add your title"}
-              </Text>
-            )}
-          </View>
-        </LinearGradient>
-
-        {/* Info Fields */}
-        <View
-          style={[styles.section, { backgroundColor: colors.card, borderColor: colors.border }]}
-        >
-          {[
-            {
-              icon: "map-pin",
-              label: "Location",
-              value: location,
-              setValue: setLocation,
-              placeholder: "City, Country",
-            },
-          ].map((field) => (
-            <View key={field.label} style={styles.fieldRow}>
-              <Feather name={field.icon as any} size={16} color={colors.mutedForeground} />
-              <View style={{ flex: 1 }}>
-                <Text style={[styles.fieldLabel, { color: colors.mutedForeground }]}>
-                  {field.label}
-                </Text>
-                {isEditing ? (
-                  <TextInput
-                    style={[
-                      styles.fieldInput,
-                      { color: colors.foreground, borderBottomColor: colors.border },
-                    ]}
-                    value={field.value}
-                    onChangeText={field.setValue}
-                    placeholder={field.placeholder}
-                    placeholderTextColor={colors.mutedForeground}
-                  />
-                ) : (
-                  <Text style={[styles.fieldValue, { color: colors.foreground }]}>
-                    {field.value || field.placeholder}
-                  </Text>
-                )}
-              </View>
-            </View>
-          ))}
-        </View>
-
-        {/* Bio */}
-        <View
-          style={[
-            styles.section,
-            { backgroundColor: colors.card, borderColor: colors.border, marginTop: 12 },
-          ]}
-        >
-          <Text style={[styles.sectionTitle, { color: colors.foreground }]}>About</Text>
-          {isEditing ? (
-            <TextInput
-              style={[
-                styles.bioInput,
-                { color: colors.foreground, borderColor: colors.border },
-              ]}
-              value={bio}
-              onChangeText={setBio}
-              placeholder="Tell companies about yourself..."
-              placeholderTextColor={colors.mutedForeground}
-              multiline
-              numberOfLines={4}
-            />
-          ) : (
-            <Text
-              style={[
-                styles.bioText,
-                { color: profile?.bio ? colors.foreground : colors.mutedForeground },
-              ]}
+            <TouchableOpacity
+              onPress={handleSignOut}
+              style={[styles.iconBtn, { backgroundColor: colors.destructive + "15", borderColor: colors.destructive }]}
             >
-              {profile?.bio ?? "Add a short bio to stand out to employers"}
-            </Text>
-          )}
+              <Feather name="log-out" size={18} color={colors.destructive} />
+            </TouchableOpacity>
+          </View>
         </View>
 
-        {/* Skills */}
-        <View
-          style={[
-            styles.section,
-            { backgroundColor: colors.card, borderColor: colors.border, marginTop: 12 },
-          ]}
-        >
-          <Text style={[styles.sectionTitle, { color: colors.foreground }]}>Skills</Text>
+        {/* Avatar + Info Card */}
+        <View style={styles.profileCard}>
+          <View style={styles.avatarOuterCircle}>
+            {/* Avatar image or initials */}
+            <View style={styles.avatarImageCircle}>
+              <Text style={styles.avatarText}>
+                {(profile?.name ?? "U").substring(0, 2).toUpperCase()}
+              </Text>
+            </View>
+          </View>
+          <View style={styles.profileInfoBlock}>
+            <Text style={styles.profileName}>{profile?.name ?? ""}</Text>
+            <Text style={styles.profileTitle}>{profile?.title ?? "Add your title"}</Text>
+            <Text style={styles.profileLocation}>{profile?.location ?? "City, Country"}</Text>
+            <View style={styles.optimizedBadge}>
+              <Feather name="zap" size={12} color={colors.primary} />
+              <Text style={[styles.optimizedText, { color: colors.primary }]}>AI OPTIMIZED</Text>
+            </View>
+          </View>
+        </View>
+
+        {/* Professional Summary */}
+        <View style={styles.summaryCard}>
+          <Text style={styles.summaryTitle}>Professional Summary</Text>
+          <Text style={styles.summaryText}>{profile?.bio ?? "Add a short bio to stand out to employers"}</Text>
+        </View>
+
+        {/* Skills Section */}
+        <View style={styles.skillsCard}>
+          <Text style={styles.skillsTitle}>Top Skills</Text>
           <View style={styles.skillsWrap}>
-            {skills.map((skill) => (
-              <SkillChip
+            {(profile?.skills ?? []).map((skill, i) => (
+              <View
                 key={skill}
-                skill={skill}
-                onRemove={
-                  isEditing ? () => setSkills(skills.filter((s) => s !== skill)) : undefined
-                }
-              />
+                style={[styles.skillBadge, { backgroundColor: i % 2 === 0 ? colors.secondary + "22" : colors.primary + "22" }]}
+              >
+                <Text style={[styles.skillBadgeText, { color: i % 2 === 0 ? colors.secondary : colors.primary }]}>{skill}</Text>
+              </View>
             ))}
           </View>
-          {isEditing && (
-            <View style={[styles.addSkillRow, { borderTopColor: colors.border }]}>
-              <TextInput
-                style={[
-                  styles.skillInput,
-                  { color: colors.foreground, borderColor: colors.border },
-                ]}
-                value={newSkill}
-                onChangeText={setNewSkill}
-                placeholder="Add a skill..."
-                placeholderTextColor={colors.mutedForeground}
-                onSubmitEditing={addSkill}
-                returnKeyType="done"
-              />
-              <TouchableOpacity
-                onPress={addSkill}
-                style={[styles.addSkillBtn, { backgroundColor: colors.primary }]}
-              >
-                <Feather name="plus" size={16} color="#FFFFFF" />
-              </TouchableOpacity>
-            </View>
-          )}
         </View>
 
-        {/* Job Alerts */}
-        <View
-          style={[
-            styles.section,
-            { backgroundColor: colors.card, borderColor: colors.border, marginTop: 12 },
-          ]}
-        >
-          <View style={styles.alertsHeader}>
-            <View style={styles.alertsLeft}>
-              <View
-                style={[
-                  styles.alertsIcon,
-                  { backgroundColor: colors.primary + "15" },
-                ]}
-              >
-                <Feather name="bell" size={18} color={colors.primary} />
-              </View>
-              <View>
-                <Text style={[styles.sectionTitle, { color: colors.foreground, marginBottom: 2 }]}>
-                  Job Alerts
-                </Text>
-                <Text style={[styles.alertsSubtext, { color: colors.mutedForeground }]}>
-                  {alertsEnabled ? "Notifying for new matches" : "Get notified for new jobs"}
-                </Text>
-              </View>
+        {/* Uploaded Documents Section */}
+        <View style={styles.docsCard}>
+          <Text style={styles.docsTitle}>Uploaded Documents</Text>
+          <View style={styles.docsList}>
+            <View style={styles.docItem}>
+              <Feather name="file-text" size={18} color={colors.primary} />
+              <Text style={styles.docName}>Resume.pdf</Text>
+              <TouchableOpacity style={styles.docAction}><Feather name="download" size={16} color={colors.primary} /></TouchableOpacity>
             </View>
-            <Switch
-              value={alertsEnabled}
-              onValueChange={handleToggleAlerts}
-              trackColor={{ false: colors.border, true: colors.primary + "80" }}
-              thumbColor={alertsEnabled ? colors.primary : colors.mutedForeground}
-            />
-          </View>
-
-          {alertsEnabled && (
-            <View style={[styles.keywordsSection, { borderTopColor: colors.border }]}>
-              <Text style={[styles.keywordsLabel, { color: colors.mutedForeground }]}>
-                Alert keywords (defaults to your skills)
-              </Text>
-              <View style={styles.skillsWrap}>
-                {alertKeywords.map((kw) => (
-                  <TouchableOpacity
-                    key={kw}
-                    onPress={() =>
-                      setAlertKeywords(alertKeywords.filter((k) => k !== kw))
-                    }
-                    style={[
-                      styles.keywordChip,
-                      { backgroundColor: colors.primary + "15", borderColor: colors.primary + "30" },
-                    ]}
-                  >
-                    <Text style={[styles.keywordText, { color: colors.primary }]}>{kw}</Text>
-                    <Feather name="x" size={11} color={colors.primary} />
-                  </TouchableOpacity>
-                ))}
-              </View>
-              <View style={[styles.addSkillRow, { borderTopColor: colors.border, marginTop: 10 }]}>
-                <TextInput
-                  style={[
-                    styles.skillInput,
-                    { color: colors.foreground, borderColor: colors.border },
-                  ]}
-                  value={newKeyword}
-                  onChangeText={setNewKeyword}
-                  placeholder="e.g. React, Remote, Senior..."
-                  placeholderTextColor={colors.mutedForeground}
-                  onSubmitEditing={addKeyword}
-                  returnKeyType="done"
-                />
-                <TouchableOpacity
-                  onPress={addKeyword}
-                  style={[styles.addSkillBtn, { backgroundColor: colors.primary }]}
-                >
-                  <Feather name="plus" size={16} color="#FFFFFF" />
-                </TouchableOpacity>
-              </View>
-              {alertKeywords.length > 0 && (
-                <TouchableOpacity
-                  onPress={() => {
-                    updateProfile({
-                      data: {
-                        name: name || profile?.name || "User",
-                        skills,
-                        jobAlertsEnabled: true,
-                        jobAlertKeywords: alertKeywords,
-                      },
-                    });
-                    Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
-                  }}
-                  style={[styles.saveKeywordsBtn, { backgroundColor: colors.primary }]}
-                >
-                  <Text style={styles.saveKeywordsBtnText}>Save Alert Keywords</Text>
-                </TouchableOpacity>
-              )}
+            <View style={styles.docItem}>
+              <Feather name="file" size={18} color={colors.secondary} />
+              <Text style={styles.docName}>CoverLetter.docx</Text>
+              <TouchableOpacity style={styles.docAction}><Feather name="download" size={16} color={colors.secondary} /></TouchableOpacity>
             </View>
-          )}
-        </View>
-
-        {/* AI Tools shortcuts */}
-        <View
-          style={[
-            styles.section,
-            { backgroundColor: colors.card, borderColor: colors.border, marginTop: 12 },
-          ]}
-        >
-          <Text style={[styles.sectionTitle, { color: colors.foreground }]}>AI Career Tools</Text>
-          {[
-            {
-              icon: "file-text",
-              label: "Resume Analyzer",
-              route: "/ai/resume-analyzer",
-              color: colors.secondary,
-            },
-            {
-              icon: "mic",
-              label: "Interview Prep",
-              route: "/ai/interview-prep",
-              color: colors.tertiary ?? "#7C3AED",
-            },
-          ].map((tool) => (
-            <TouchableOpacity
-              key={tool.label}
-              style={[styles.toolRow, { borderTopColor: colors.border }]}
-              onPress={() => router.push(tool.route as any)}
-            >
-              <View style={[styles.toolIcon, { backgroundColor: tool.color + "18" }]}>
-                <Feather name={tool.icon as any} size={18} color={tool.color} />
-              </View>
-              <Text style={[styles.toolLabel, { color: colors.foreground }]}>{tool.label}</Text>
-              <Feather name="chevron-right" size={16} color={colors.mutedForeground} />
+            <TouchableOpacity style={styles.uploadDropArea}>
+              <Feather name="upload" size={18} color={colors.mutedForeground} />
+              <Text style={styles.uploadText}>Drop file here or click to upload</Text>
             </TouchableOpacity>
-          ))}
+          </View>
         </View>
       </ScrollView>
     </View>
@@ -665,4 +445,15 @@ const styles = StyleSheet.create({
     justifyContent: "center",
   },
   toolLabel: { flex: 1, fontSize: 14, fontFamily: "Inter_500Medium" },
+  signOutBtn: {
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "center",
+    gap: 8,
+    paddingVertical: 14,
+    borderWidth: 1,
+    borderRadius: 12,
+    marginTop: 20,
+  },
+  signOutText: { fontSize: 16, fontFamily: "Inter_600SemiBold" },
 });

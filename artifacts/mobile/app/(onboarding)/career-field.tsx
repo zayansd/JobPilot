@@ -12,7 +12,7 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 import Animated, { FadeInDown } from "react-native-reanimated";
 import { Feather } from "@expo/vector-icons";
 import { useColors } from "@/hooks/useColors";
-import { useApp } from "@/context/AppContext";
+import { useAuthStore } from "@/store/authStore";
 
 const FIELDS = [
   { id: "software", label: "Software Engineering", icon: "code" },
@@ -38,7 +38,7 @@ export default function CareerFieldScreen() {
   const router = useRouter();
   const insets = useSafeAreaInsets();
   const colors = useColors();
-  const { setProfile } = useApp();
+  const { setProfile } = useAuthStore();
 
   const [selectedField, setSelectedField] = useState("");
   const [selectedExp, setSelectedExp] = useState("");

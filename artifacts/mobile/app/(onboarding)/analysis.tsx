@@ -15,7 +15,7 @@ import Animated, {
   FadeInDown,
 } from "react-native-reanimated";
 import { useColors } from "@/hooks/useColors";
-import { useApp } from "@/context/AppContext";
+import { useAuthStore } from "@/store/authStore";
 
 const STEPS = [
   "Analyzing your career field...",
@@ -28,7 +28,7 @@ export default function AnalysisScreen() {
   const router = useRouter();
   const insets = useSafeAreaInsets();
   const colors = useColors();
-  const { setIsOnboarded } = useApp();
+  const { setIsOnboarded } = useAuthStore();
   const [stepIndex, setStepIndex] = useState(0);
   const progress = useSharedValue(0);
   const rotation = useSharedValue(0);

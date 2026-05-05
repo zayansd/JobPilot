@@ -14,15 +14,11 @@ import { useRouter } from "expo-router";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { Feather } from "@expo/vector-icons";
 import { LinearGradient } from "expo-linear-gradient";
-import Animated, {
-  useSharedValue,
-  useAnimatedStyle,
-  withTiming,
-  FadeInDown,
-} from "react-native-reanimated";
+import Animated, { FadeInDown } from "react-native-reanimated";
 import { useAnalyzeResume, useUpdateProfile } from "@workspace/api-client-react";
 import { useQueryClient } from "@tanstack/react-query";
 import { useColors } from "@/hooks/useColors";
+import { CircularProgress } from "@/components/CircularProgress";
 
 export default function ResumeAnalyzerScreen() {
   const router = useRouter();
@@ -36,9 +32,6 @@ export default function ResumeAnalyzerScreen() {
   const { mutate: analyzeResume, data: result, isPending } = useAnalyzeResume();
   const { mutate: updateProfile } = useUpdateProfile();
 
-  const progress = useSharedValue(0);
-  const progressStyle = useAnimatedStyle(() => ({ width: `${progress.value}%` as any }));
-
   const webTopPad = Platform.OS === "web" ? 67 : 0;
 
   const handleAnalyze = () => {
@@ -51,7 +44,6 @@ export default function ResumeAnalyzerScreen() {
       { data: { resumeText } },
       {
         onSuccess: (data) => {
-          progress.value = withTiming(data.score, { duration: 1500 });
           setStep("result");
           if (data.skills.length > 0) {
             updateProfile(
@@ -64,10 +56,6 @@ export default function ResumeAnalyzerScreen() {
       }
     );
   };
-
-  const scoreColor = result
-    ? result.score >= 70 ? colors.success : result.score >= 40 ? colors.warning : colors.destructive
-    : colors.primary;
 
   return (
     <View style={[styles.container, { backgroundColor: colors.background }]}>
@@ -145,64 +133,99 @@ export default function ResumeAnalyzerScreen() {
             </TouchableOpacity>
           </Animated.View>
         ) : result ? (
-          <Animated.View entering={FadeInDown.duration(500)} style={{ gap: 14, paddingTop: 20 }}>
-            {/* Score */}
+          <Animated.View entering={FadeInDown.duration(500)} style={{ gap: 16, paddingTop: 20 }}>
+            {/* Score Card with Circular Progress */}
             <View style={[styles.scoreCard, { backgroundColor: colors.card, borderColor: colors.border }]}>
-              <Text style={[styles.scoreTitle, { color: colors.foreground }]}>Resume Score</Text>
-              <View style={styles.scoreRow}>
-                <View style={[styles.scoreCircle, { borderColor: scoreColor }]}>
-                  <Text style={[styles.scoreNum, { color: scoreColor }]}>{result.score}</Text>
-                  <Text style={[styles.scoreDenominator, { color: colors.mutedForeground }]}>/100</Text>
-                </View>
-                <View style={{ flex: 1 }}>
-                  <Text style={[styles.scoreExperience, { color: colors.mutedForeground }]}>
-                    ~{result.experienceYears} years experience detected
-                  </Text>
-                  <View style={[styles.progressTrack, { backgroundColor: colors.muted }]}>
-                    <Animated.View style={[styles.progressBar, { backgroundColor: scoreColor }, progressStyle]} />
-                  </View>
-                </View>
+              <Text style={[styles.scoreCardLabel, { color: colors.mutedForeground }]}>OVERALL RESUME SCORE</Text>
+              <View style={styles.scoreCenter}>
+                <CircularProgress score={result.score} maxScore={100} size={200} strokeWidth={10} />
               </View>
-              <Text style={[styles.summary, { color: colors.mutedForeground }]}>{result.summary}</Text>
+              <Text style={[styles.scoreRanking, { color: colors.mutedForeground }]}>
+                ✨ Top 15% of applicants
+              </Text>
             </View>
 
             {/* Strengths */}
-            <View style={[styles.listCard, { backgroundColor: colors.card, borderColor: colors.border }]}>
-              <View style={styles.listHeader}>
-                <Feather name="check-circle" size={16} color={colors.success} />
-                <Text style={[styles.listTitle, { color: colors.foreground }]}>Strengths</Text>
+            <View style={[styles.sectionCard, { backgroundColor: colors.card, borderColor: colors.border }]}>
+              <View style={styles.sectionHeader}>
+                <Feather name="check-circle" size={18} color={colors.success} />
+                <Text style={[styles.sectionTitle, { color: colors.foreground }]}>Strengths</Text>
               </View>
-              {result.strengths.map((s, i) => (
-                <Text key={i} style={[styles.listItem, { color: colors.foreground }]}>• {s}</Text>
+              {result.strengths.map((strength, i) => (
+                <Text key={i} style={[styles.bulletPoint, { color: colors.foreground }]}>
+                  • {strength}
+                </Text>
               ))}
             </View>
 
-            {/* Improvements */}
-            <View style={[styles.listCard, { backgroundColor: colors.card, borderColor: colors.border }]}>
-              <View style={styles.listHeader}>
-                <Feather name="trending-up" size={16} color={colors.warning} />
-                <Text style={[styles.listTitle, { color: colors.foreground }]}>Improvements</Text>
+            {/* Weak Points */}
+            <View style={[styles.sectionCard, { backgroundColor: colors.card, borderColor: colors.border }]}>
+              <View style={styles.sectionHeader}>
+                <Feather name="alert-circle" size={18} color={colors.destructive} />
+                <Text style={[styles.sectionTitle, { color: colors.foreground }]}>Weak Points</Text>
               </View>
-              {result.improvements.map((s, i) => (
-                <Text key={i} style={[styles.listItem, { color: colors.foreground }]}>• {s}</Text>
+              {result.improvements.map((point, i) => (
+                <Text key={i} style={[styles.bulletPoint, { color: colors.foreground }]}>
+                  • {point}
+                </Text>
               ))}
             </View>
 
-            {/* Skills detected */}
-            <View style={[styles.listCard, { backgroundColor: colors.card, borderColor: colors.border }]}>
-              <View style={styles.listHeader}>
-                <Feather name="tag" size={16} color={colors.primary} />
-                <Text style={[styles.listTitle, { color: colors.foreground }]}>Skills Detected</Text>
-                <Text style={[styles.listSubtitle, { color: colors.mutedForeground }]}> (saved to profile)</Text>
+            {/* AI Suggested Improvements */}
+            <View style={[styles.suggestionsContainer, { backgroundColor: colors.card, borderColor: colors.border }]}>
+              <View style={styles.suggestionsHeader}>
+                <Feather name="sparkles" size={18} color={colors.primary} />
+                <Text style={[styles.suggestionsTitle, { color: colors.foreground }]}>AI Suggested</Text>
               </View>
-              <View style={styles.skillsWrap}>
-                {result.skills.map((skill) => (
-                  <View key={skill} style={[styles.skillChip, { backgroundColor: colors.accent }]}>
-                    <Text style={[styles.skillText, { color: colors.accentForeground }]}>{skill}</Text>
+              <Text style={[styles.improvementsLabel, { color: colors.primary }]}>Improvements</Text>
+              <View style={[styles.improvementTag, { backgroundColor: colors.primary }]}>
+                <Text style={styles.improvementTagText}>SUGGESTIONS</Text>
+              </View>
+
+              {/* Suggestion items */}
+              {result.improvements.slice(0, 2).map((suggestion, i) => (
+                <View key={i} style={styles.improvementItem}>
+                  <View style={[styles.improvementNumber, { backgroundColor: colors.accent }]}>
+                    <Text style={[styles.improvementNumberText, { color: colors.primary }]}>
+                      {String(i + 1).padStart(2, '0')}
+                    </Text>
                   </View>
-                ))}
-              </View>
+                  <View style={styles.improvementContent}>
+                    <Text style={[styles.improvementText, { color: colors.foreground }]}>
+                      {suggestion.split(' ').slice(0, 3).join(' ')}
+                    </Text>
+                    <Text style={[styles.improvementDetails, { color: colors.mutedForeground }]}>
+                      {suggestion}
+                    </Text>
+                    <View style={[styles.pointsTag, { backgroundColor: colors.accent }]}>
+                      <Text style={[styles.pointsText, { color: colors.primary }]}>
+                        +5 Points Potential
+                      </Text>
+                    </View>
+                  </View>
+                  <TouchableOpacity>
+                    <Text style={[styles.applyLink, { color: colors.primary }]}>Apply with AI →</Text>
+                  </TouchableOpacity>
+                </View>
+              ))}
             </View>
+
+            {/* Upload New Version Button */}
+            <TouchableOpacity
+              style={[styles.uploadBtn, { backgroundColor: colors.primary }]}
+              onPress={() => setStep("input")}
+            >
+              <Feather name="upload" size={18} color="#FFFFFF" />
+              <Text style={styles.uploadBtnText}>Upload New Version</Text>
+            </TouchableOpacity>
+
+            {/* Share Report Button */}
+            <TouchableOpacity
+              style={[styles.shareBtn, { borderColor: colors.border, borderWidth: 1 }]}
+            >
+              <Feather name="share-2" size={18} color={colors.foreground} />
+              <Text style={[styles.shareBtnText, { color: colors.foreground }]}>Share Report</Text>
+            </TouchableOpacity>
           </Animated.View>
         ) : null}
       </ScrollView>
@@ -212,38 +235,240 @@ export default function ResumeAnalyzerScreen() {
 
 const styles = StyleSheet.create({
   container: { flex: 1 },
-  navBar: { flexDirection: "row", alignItems: "center", justifyContent: "space-between", paddingHorizontal: 20, paddingBottom: 12, borderBottomWidth: 1 },
-  backBtn: { width: 38, height: 38, borderRadius: 10, alignItems: "center", justifyContent: "center", borderWidth: 1 },
-  navTitle: { fontSize: 16, fontFamily: "Inter_600SemiBold" },
-  retryLink: { fontSize: 14, fontFamily: "Inter_500Medium" },
-  scroll: { paddingHorizontal: 20 },
+  navBar: { 
+    flexDirection: "row", 
+    alignItems: "center", 
+    justifyContent: "space-between", 
+    paddingHorizontal: 20, 
+    paddingBottom: 12, 
+    borderBottomWidth: 1 
+  },
+  backBtn: { 
+    width: 38, 
+    height: 38, 
+    borderRadius: 10, 
+    alignItems: "center", 
+    justifyContent: "center", 
+    borderWidth: 1 
+  },
+  navTitle: { 
+    fontSize: 16, 
+    fontFamily: "Inter_600SemiBold" 
+  },
+  retryLink: { 
+    fontSize: 14, 
+    fontFamily: "Inter_500Medium" 
+  },
+  scroll: { 
+    paddingHorizontal: 20 
+  },
   infoBox: {},
-  infoBanner: { borderRadius: 14, padding: 18, flexDirection: "row", alignItems: "center", gap: 14 },
-  infoTitle: { fontSize: 15, fontFamily: "Inter_700Bold", color: "#FFFFFF" },
-  infoSub: { fontSize: 12, fontFamily: "Inter_400Regular", color: "rgba(255,255,255,0.75)", marginTop: 3 },
-  label: { fontSize: 14, fontFamily: "Inter_600SemiBold", marginBottom: 4 },
-  labelSub: { fontSize: 12, fontFamily: "Inter_400Regular", marginBottom: 10 },
-  textArea: { borderRadius: 14, borderWidth: 1, padding: 14, fontSize: 13, fontFamily: "Inter_400Regular", lineHeight: 22, minHeight: 200 },
-  charCount: { fontSize: 11, fontFamily: "Inter_400Regular", textAlign: "right", marginTop: 6 },
-  analyzeBtn: { borderRadius: 14, overflow: "hidden" },
-  analyzeBtnGrad: { flexDirection: "row", alignItems: "center", justifyContent: "center", gap: 10, paddingVertical: 16 },
-  analyzeBtnText: { fontSize: 15, fontFamily: "Inter_600SemiBold", color: "#FFFFFF" },
-  scoreCard: { borderRadius: 16, borderWidth: 1, padding: 18 },
-  scoreTitle: { fontSize: 16, fontFamily: "Inter_700Bold", marginBottom: 14 },
-  scoreRow: { flexDirection: "row", alignItems: "center", gap: 16, marginBottom: 14 },
-  scoreCircle: { width: 80, height: 80, borderRadius: 40, borderWidth: 3, alignItems: "center", justifyContent: "center" },
-  scoreNum: { fontSize: 26, fontFamily: "Inter_700Bold" },
-  scoreDenominator: { fontSize: 12, fontFamily: "Inter_400Regular" },
-  scoreExperience: { fontSize: 12, fontFamily: "Inter_400Regular", marginBottom: 8 },
-  progressTrack: { height: 6, borderRadius: 3, overflow: "hidden" },
-  progressBar: { height: 6, borderRadius: 3 },
-  summary: { fontSize: 13, fontFamily: "Inter_400Regular", lineHeight: 20 },
-  listCard: { borderRadius: 14, borderWidth: 1, padding: 16 },
-  listHeader: { flexDirection: "row", alignItems: "center", gap: 8, marginBottom: 12 },
-  listTitle: { fontSize: 14, fontFamily: "Inter_600SemiBold" },
-  listSubtitle: { fontSize: 12, fontFamily: "Inter_400Regular" },
-  listItem: { fontSize: 13, fontFamily: "Inter_400Regular", lineHeight: 22, marginBottom: 4 },
-  skillsWrap: { flexDirection: "row", flexWrap: "wrap", gap: 8 },
-  skillChip: { paddingHorizontal: 10, paddingVertical: 5, borderRadius: 8 },
-  skillText: { fontSize: 12, fontFamily: "Inter_500Medium" },
+  infoBanner: { 
+    borderRadius: 14, 
+    padding: 18, 
+    flexDirection: "row", 
+    alignItems: "center", 
+    gap: 14 
+  },
+  infoTitle: { 
+    fontSize: 15, 
+    fontFamily: "Inter_700Bold", 
+    color: "#FFFFFF" 
+  },
+  infoSub: { 
+    fontSize: 12, 
+    fontFamily: "Inter_400Regular", 
+    color: "rgba(255,255,255,0.75)", 
+    marginTop: 3 
+  },
+  label: { 
+    fontSize: 14, 
+    fontFamily: "Inter_600SemiBold", 
+    marginBottom: 4 
+  },
+  labelSub: { 
+    fontSize: 12, 
+    fontFamily: "Inter_400Regular", 
+    marginBottom: 10 
+  },
+  textArea: { 
+    borderRadius: 14, 
+    borderWidth: 1, 
+    padding: 14, 
+    fontSize: 13, 
+    fontFamily: "Inter_400Regular", 
+    lineHeight: 22, 
+    minHeight: 200 
+  },
+  charCount: { 
+    fontSize: 11, 
+    fontFamily: "Inter_400Regular", 
+    textAlign: "right", 
+    marginTop: 6 
+  },
+  analyzeBtn: { 
+    borderRadius: 14, 
+    overflow: "hidden" 
+  },
+  analyzeBtnGrad: { 
+    flexDirection: "row", 
+    alignItems: "center", 
+    justifyContent: "center", 
+    gap: 10, 
+    paddingVertical: 16 
+  },
+  analyzeBtnText: { 
+    fontSize: 15, 
+    fontFamily: "Inter_600SemiBold", 
+    color: "#FFFFFF" 
+  },
+  // Result styles
+  scoreCard: { 
+    borderRadius: 16, 
+    borderWidth: 1, 
+    padding: 24, 
+    alignItems: "center" 
+  },
+  scoreCardLabel: { 
+    fontSize: 11, 
+    fontFamily: "Inter_600SemiBold", 
+    letterSpacing: 1, 
+    marginBottom: 16 
+  },
+  scoreCenter: { 
+    alignItems: "center", 
+    marginBottom: 16 
+  },
+  scoreRanking: { 
+    fontSize: 13, 
+    fontFamily: "Inter_500Medium", 
+    textAlign: "center" 
+  },
+  sectionCard: { 
+    borderRadius: 14, 
+    borderWidth: 1, 
+    padding: 16 
+  },
+  sectionHeader: { 
+    flexDirection: "row", 
+    alignItems: "center", 
+    gap: 10, 
+    marginBottom: 12 
+  },
+  sectionTitle: { 
+    fontSize: 15, 
+    fontFamily: "Inter_700Bold" 
+  },
+  bulletPoint: { 
+    fontSize: 13, 
+    fontFamily: "Inter_400Regular", 
+    lineHeight: 22, 
+    marginBottom: 8 
+  },
+  suggestionsContainer: { 
+    borderRadius: 14, 
+    borderWidth: 1, 
+    padding: 18 
+  },
+  suggestionsHeader: { 
+    flexDirection: "row", 
+    alignItems: "center", 
+    gap: 8, 
+    marginBottom: 4 
+  },
+  suggestionsTitle: { 
+    fontSize: 14, 
+    fontFamily: "Inter_600SemiBold" 
+  },
+  improvementsLabel: { 
+    fontSize: 13, 
+    fontFamily: "Inter_600SemiBold", 
+    marginBottom: 8 
+  },
+  improvementTag: { 
+    alignSelf: "flex-start", 
+    paddingHorizontal: 10, 
+    paddingVertical: 4, 
+    borderRadius: 12, 
+    marginBottom: 16 
+  },
+  improvementTagText: { 
+    fontSize: 10, 
+    fontFamily: "Inter_600SemiBold", 
+    color: "#FFFFFF", 
+    letterSpacing: 0.5 
+  },
+  improvementItem: { 
+    flexDirection: "row", 
+    gap: 12, 
+    marginBottom: 16, 
+    paddingBottom: 16, 
+    borderBottomWidth: 1, 
+    borderBottomColor: "rgba(0,0,0,0.05)" 
+  },
+  improvementNumber: { 
+    width: 48, 
+    height: 48, 
+    borderRadius: 12, 
+    alignItems: "center", 
+    justifyContent: "center" 
+  },
+  improvementNumberText: { 
+    fontSize: 16, 
+    fontFamily: "Inter_700Bold" 
+  },
+  improvementContent: { 
+    flex: 1 
+  },
+  improvementText: { 
+    fontSize: 13, 
+    fontFamily: "Inter_600SemiBold", 
+    marginBottom: 4 
+  },
+  improvementDetails: { 
+    fontSize: 12, 
+    fontFamily: "Inter_400Regular", 
+    lineHeight: 18, 
+    marginBottom: 8 
+  },
+  pointsTag: { 
+    alignSelf: "flex-start", 
+    paddingHorizontal: 8, 
+    paddingVertical: 3, 
+    borderRadius: 6 
+  },
+  pointsText: { 
+    fontSize: 10, 
+    fontFamily: "Inter_500Medium" 
+  },
+  applyLink: { 
+    fontSize: 12, 
+    fontFamily: "Inter_600SemiBold", 
+    marginBottom: 4 
+  },
+  uploadBtn: { 
+    flexDirection: "row", 
+    alignItems: "center", 
+    justifyContent: "center", 
+    gap: 8, 
+    borderRadius: 12, 
+    paddingVertical: 14 
+  },
+  uploadBtnText: { 
+    fontSize: 15, 
+    fontFamily: "Inter_600SemiBold", 
+    color: "#FFFFFF" 
+  },
+  shareBtn: { 
+    flexDirection: "row", 
+    alignItems: "center", 
+    justifyContent: "center", 
+    gap: 8, 
+    borderRadius: 12, 
+    paddingVertical: 14 
+  },
+  shareBtnText: { 
+    fontSize: 15, 
+    fontFamily: "Inter_600SemiBold" 
+  },
 });

@@ -6,6 +6,8 @@ import {
   TouchableOpacity,
   Dimensions,
   Platform,
+  Alert,
+  ActivityIndicator,
 } from "react-native";
 import { LinearGradient } from "expo-linear-gradient";
 import { useRouter } from "expo-router";
@@ -15,13 +17,31 @@ import Animated, {
   FadeInUp,
 } from "react-native-reanimated";
 import { useColors } from "@/hooks/useColors";
+import { useAuthStore } from "@/store/authStore";
+import { signInWithGoogle } from "@/services/auth";
+import { Feather } from "@expo/vector-icons";
 
-const { width, height } = Dimensions.get("window");
-
-export default function WelcomeScreen() {
+  const handleSignIn = async () => {
+    setIsSigningIn(true);
+    try {
+      const user = await signInWithGoogle();
+      if (user) {
+        setUser(user);
+        router.push("/(onboarding)/career-field");
+      } else {
+        Alert.alert("Sign In Failed", "Please try again.");
+      }
+    } catch (error) {
+      Alert.alert("Error", "Sign in failed. Please try again.");
+    } finally {
+      setIsSigningIn(false);
+    }
+  };
   const router = useRouter();
   const insets = useSafeAreaInsets();
   const colors = useColors();
+  const { signIn } = useApp();
+  const [isSigningIn, setIsSigningIn] = React.useState(false);
 
   return (
     <View style={[styles.container, { backgroundColor: colors.background }]}>
@@ -63,8 +83,9 @@ export default function WelcomeScreen() {
         <Animated.View entering={FadeInUp.delay(600).duration(700)} style={styles.actions}>
           <TouchableOpacity
             style={styles.primaryBtn}
-            onPress={() => router.push("/(onboarding)/career-field")}
+            onPress={handleSignIn}
             activeOpacity={0.85}
+            disabled={isSigningIn}
           >
             <LinearGradient
               colors={["#4F46E5", "#7C3AED"]}
@@ -72,11 +93,18 @@ export default function WelcomeScreen() {
               end={{ x: 1, y: 0 }}
               style={styles.btnGradient}
             >
-              <Text style={styles.primaryBtnText}>Get Started</Text>
+              {isSigningIn ? (
+                <ActivityIndicator color="white" />
+              ) : (
+                <>
+                  <Feather name="user" size={20} color="white" style={{ marginRight: 8 }} />
+                  <Text style={styles.primaryBtnText}>Sign In with Google</Text>
+                </>
+              )}
             </LinearGradient>
           </TouchableOpacity>
           <Text style={styles.disclaimer}>
-            No account required to get started
+            Sign in to access AI-powered features
           </Text>
         </Animated.View>
       </View>

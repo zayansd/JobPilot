@@ -24,7 +24,7 @@ import {
 } from "@workspace/api-client-react";
 import { useQueryClient } from "@tanstack/react-query";
 import { useColors } from "@/hooks/useColors";
-import { useApp } from "@/context/AppContext";
+import { useAuthStore } from "@/store/authStore";
 import { SkillChip } from "@/components/SkillChip";
 
 export default function JobDetailScreen() {
@@ -33,7 +33,7 @@ export default function JobDetailScreen() {
   const insets = useSafeAreaInsets();
   const colors = useColors();
   const queryClient = useQueryClient();
-  const { profile } = useApp();
+  const { profile } = useAuthStore();
 
   const { data: job, isLoading } = useGetJob(id!);
   const { mutate: toggleSave } = useToggleSaveJob();
